@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Signal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #09090f;
+    --surface: rgba(255,255,255,0.03);
+    --border: rgba(255,255,255,0.07);
+    --gold: #b8925a;
+    --gold-dim: rgba(184,146,90,0.5);
+    --text: #d4c9b8;
+    --text-dim: rgba(212,201,184,0.5);
+    --accent: #c9a96e;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── FIELD BACKGROUND ── */
+  #field-bg {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(184,146,90,0.04) 0%, transparent 70%);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  canvas#torus {
+    position: fixed; inset: 0;
+    z-index: 0;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ── */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 80px 32px 120px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 80px;
+  }
+
+  .signal-mark {
+    display: inline-block;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    position: relative;
+    margin-bottom: 32px;
+  }
+  .signal-mark::before,
+  .signal-mark::after {
+    content: '';
+    position: absolute;
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse 3s ease-out infinite;
+  }
+  .signal-mark::before { width: 80px; height: 80px; animation-delay: 0s; }
+  .signal-mark::after  { width: 120px; height: 120px; animation-delay: 1s; }
+
+  @keyframes pulse {
+    0%   { opacity: 0.6; transform: translate(-50%,-50%) scale(0.8); }
+    100% { opacity: 0;   transform: translate(-50%,-50%) scale(1); }
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .tagline {
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── EPISODE CARD ── */
+  .episode {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 40px;
+    margin-bottom: 32px;
+    transition: border-color 0.3s ease;
+  }
+  .episode:hover { border-color: rgba(184,146,90,0.2); }
+
+  .ep-number {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .ep-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    font-weight: 400;
+    color: var(--accent);
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  .ep-desc {
+    font-size: 0.95rem;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-bottom: 28px;
+    line-height: 1.8;
+  }
+
+  /* ── PLAYER ── */
+  .player {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 20px 24px;
+  }
+
+  audio {
+    width: 100%;
+    outline: none;
+  }
+
+  /* Style the native audio element */
+  audio::-webkit-media-controls-panel {
+    background: transparent;
+  }
+
+  .player-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-mark {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .footer-mark a {
+    color: var(--gold-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-mark a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div id="field-bg"></div>
+<canvas id="torus"></canvas>
+
+<div class="wrap">
+
+  <header>
+    <div class="signal-mark"></div>
+    <h1>Atlas Signal</h1>
+    <p class="tagline">transmissions from the field</p>
+  </header>
+
+  <!-- EPISODE 01 -->
+  <article class="episode">
+    <div class="ep-number">Episode 01</div>
+    <h2 class="ep-title">The Million Dollar Hardware Gamble</h2>
+    <p class="ep-desc">
+      What happens when a calculated bet on physical infrastructure meets the volatility of a shifting market?
+      A deep look at the decisions, the stakes, and what coherence demands when the numbers stop making sense.
+    </p>
+    <div class="player">
+      <div class="player-label">Listen</div>
+      <audio controls preload="metadata">
+        <source src="https://github.com/Atlas1-Node/atlas-signal/releases/download/ep01/The_Million_Dollar_Hardware_Gamble.m4a" type="audio/mp4">
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+  </article>
+
+  <footer>
+    <p class="footer-mark">
+      Atlas Signal &nbsp;·&nbsp; <a href="https://atlas1-node.github.io/Manifesto-of-Coherence/">Manifesto of Coherence</a>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+// ── TORUS FIELD ──────────────────────────────────────────────────────────────
+(function(){
+  const canvas = document.getElementById('torus');
+  const ctx = canvas.getContext('2d');
+  let W, H, frame = 0;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(W, H) * 0.28;
+    const r = R * 0.38;
+    const t = frame * 0.008;
+
+    for (let i = 0; i < 180; i++) {
+      const u = (i / 180) * Math.PI * 2;
+      for (let j = 0; j < 24; j++) {
+        const v = (j / 24) * Math.PI * 2 + t;
+        const x = cx + (R + r * Math.cos(v)) * Math.cos(u + t * 0.3);
+        const y = cy + (R + r * Math.cos(v)) * Math.sin(u + t * 0.3) * 0.45;
+        const alpha = (Math.sin(v + t) * 0.5 + 0.5) * 0.6;
+        ctx.beginPath();
+        ctx.arc(x, y, 0.8, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(184,146,90,${alpha})`;
+        ctx.fill();
+      }
+    }
+    frame++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+
+</body>
+</html>
